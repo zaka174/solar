@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14 Solar | Admin Command Node</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00ff88;
+            --primary-dark: #059669;
+            --danger: #ff4444;
+            --bg-dark: #030712; 
+            --bg-card: #0b0f19;
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.07);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           LOGIN SCREEN OVERLAY
+           ========================================= */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            padding: 50px;
+            border-radius: 30px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        .login-box .logo {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .login-input:focus {
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        /* =========================================
+           DASHBOARD (Hidden until logged in)
+           ========================================= */
+        #dashboard-wrapper {
+            display: none;
+            width: 100%;
+        }
+
+        /* --- SIDEBAR NAVIGATION --- */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 50px;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--bg-glass);
+            color: var(--primary);
+            border: 1px solid var(--border-glass);
+        }
+
+        /* --- MAIN CONTENT PANELS --- */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .header-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* --- STATS GRID --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            padding: 30px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-card span:first-child {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-card .stat-val {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* --- ORDERS TABLE --- */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        th {
+            padding: 15px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 20px 15px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .status-badge {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 50px 0;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; padding: 30px 10px; }
+            .logo span, .nav-links span { display: none; }
+            .main-content { margin-left: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <div class="logo"><i class="fa-solid fa-bolt"></i> 14 ADMIN</div>
+            <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 0.9rem;">Please enter your corporate access credentials.</p>
+            
+            <input type="text" id="user-input" class="login-input" placeholder="Username" autocomplete="off">
+            <input type="password" id="pass-input" class="login-input" placeholder="Password" onkeypress="handleKeyPress(event)">
+            
+            <button class="login-btn" onclick="checkCredentials()">Unlock Terminal</button>
+            <p id="error-msg" style="color: var(--danger); font-size: 0.85rem; margin-top: 15px; display: none;">❌ Incorrect Username or Password!</p>
+        </div>
+    </div>
+
+    <div id="dashboard-wrapper">
+        <div style="display:flex; width: 100%;">
+            <aside class="sidebar">
+                <a href="#" class="logo"><i class="fa-solid fa-bolt"></i> <span>14 ADMIN</span></a>
+                
+                <nav class="nav-links">
+                    <a href="#" class="active"><i class="fa-solid fa-chart-line"></i> <span>Order Overview</span></a>
+                    <a href="index.html" target="_blank"><i class="fa-solid fa-eye"></i> <span>View Main Site</span></a>
+                    <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> <span>Log Out</span></a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div class="header-title">
+                    <h1>Workspace Terminal</h1>
+                    <button class="refresh-btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Sync Data</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Total Orders Placed</span>
+                        <div class="stat-val" id="total-orders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <span>Gross Pipeline Estimator</span>
+                        <div class="stat-val" id="total-revenue" style="color: var(--accent);">Rs. 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <span>Sync Node Status</span>
+                        <div class="stat-val" style="font-size: 1.4rem; margin-top: 5px;">🟢 Live Running</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h3 style="margin-bottom: 20px; font-weight: 800;">Real-Time Manifest Stream</h3>
+                    
+                    <table id="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Date / Time</th>
+                                <th>Client / Company</th>
+                                <th>Deployment Address</th>
+                                <th>Hardware Summary</th>
+                                <th>Profile Value</th>
+                                <th>Status</th>
+                                <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            </tbody>
+                    </table>
+                    <div id="empty-msg" class="empty-state">No active site deployments logged! Simulate orders on your main site first.</div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- 🔒 ACCESS CONTROL ENGINE (Linked to your user context) ---
+        const SECURE_USER = "zakakhan123456"; 
+        const SECURE_PASS = "55245";
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') checkCredentials();
+        }
+
+        function checkCredentials() {
+            const userInput = document.getElementById('user-input').value;
+            const passInput = document.getElementById('pass-input').value;
+            const error = document.getElementById('error-msg');
+
+            if (userInput === SECURE_USER && passInput === SECURE_PASS) {
+                // Access Granted!
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('dashboard-wrapper').style.display = 'block';
+                loadOrders(); 
+            } else {
+                // Access Denied!
+                error.style.display = 'block';
+                document.getElementById('pass-input').value = "";
+            }
+        }
+
+        function logout() {
+            document.getElementById('user-input').value = "";
+            document.getElementById('pass-input').value = "";
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('dashboard-wrapper').style.display = 'none';
+            document.getElementById('login-overlay').style.display = 'flex';
+        }
+
+
+        // --- 📊 ADMIN DATA HYDRATION ENGINE ---
+        function loadOrders() {
+            const tableBody = document.getElementById('orders-tbody');
+            const emptyMsg = document.getElementById('empty-msg');
+            const totalOrdersSpan = document.getElementById('total-orders');
+            const totalRevenueSpan = document.getElementById('total-revenue');
+
+            const savedOrders = JSON.parse(localStorage.getItem('solarOrders')) || [];
+
+            totalOrdersSpan.innerText = savedOrders.length;
+
+            let grossPipeline = 0;
+
+            if (savedOrders.length === 0) {
+                tableBody.innerHTML = "";
+                emptyMsg.style.display = 'block';
+                totalRevenueSpan.innerText = "Rs. 0";
+                return;
+            } else {
+                emptyMsg.style.display = 'none';
+            }
+
+            let htmlString = "";
+
+            savedOrders.forEach((order, index) => {
+                let itemsList = "";
+
+                if(order.items && order.items.length > 0) {
+                    order.items.forEach(it => {
+                        itemsList += `${it.name}, `;
+                    });
+                    itemsList = itemsList.slice(0, -2);
+                } else {
+                    itemsList = "Inquiry Logged";
+                }
+
+                grossPipeline += order.total;
+
+                htmlString += `
+                    <tr>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">${order.date} <br> ${order.time}</td>
+                        <td style="font-weight: 700;">${order.clientName}</td>
+                        <td>${order.address}</td>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">${itemsList}</td>
+                        <td style="font-weight: 700; color: var(--primary);">Rs. ${order.total.toLocaleString()}</td>
+                        <td><span class="status-badge">New Order</span></td>
+                        <td><button class="action-btn" onclick="deleteOrder(${index})"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>
+                `;
+            });
+
+            tableBody.innerHTML = htmlString;
+            totalRevenueSpan.innerText = `Rs. ${grossPipeline.toLocaleString()}`;
+        }
+
+        function deleteOrder(index) {
+            let savedOrders = JSON.parse(localStorage.getItem('solarOrders')) || [];
+            savedOrders.splice(index, 1);
+            localStorage.setItem('solarOrders', JSON.stringify(savedOrders));
+            loadOrders(); 
+        }
+    </script>
+</body>
+</html>
